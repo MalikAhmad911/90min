@@ -5,6 +5,7 @@ import { HIGHLIGHT_COMPETITIONS } from '@/lib/highlights/channels'
 import { getLatestHighlights } from '@/lib/highlights/fetch'
 import { HighlightPlayer } from '@/components/highlights/HighlightPlayer'
 import { Crest } from '@/components/ui/Crest'
+import { NewsSectionTabs } from '@/components/news/NewsSectionTabs'
 
 export const revalidate = 1800
 
@@ -43,6 +44,7 @@ export default async function HighlightsPage({
         <h1 className="text-[15px] font-bold text-content-primary">Highlights</h1>
         <p className="text-[11px] text-content-muted">Official videos from the leagues&apos; own channels</p>
       </div>
+      <NewsSectionTabs current="highlights" />
 
       <nav aria-label="Filter by competition" className="flex gap-1.5 px-3 py-2 overflow-x-auto scrollbar-hide">
         <Link

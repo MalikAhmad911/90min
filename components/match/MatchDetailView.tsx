@@ -4,7 +4,7 @@ import { useState } from 'react'
 import Link from 'next/link'
 import { ArrowLeft, MapPin, Users } from 'lucide-react'
 import { useMatchDetail } from '@/hooks/useMatches'
-import { isLive } from '@/lib/utils'
+import { isLive, liveMinuteLabel } from '@/lib/utils'
 import { useKickoffTime } from '@/hooks/useKickoffTime'
 import { resolveCompetition } from '@/lib/competitions'
 import { TeamCrest } from '@/components/ui/TeamCrest'
@@ -29,9 +29,9 @@ function StatusPill({ match }: { match: MatchDetail }) {
   const kickoff = useKickoffTime()
 
   if (isLive(match.status)) {
-    const label = match.status === 'PAUSED' ? 'HT' : `${match.minute ?? '?'}'`
+    const label = match.status === 'PAUSED' ? 'HT' : liveMinuteLabel(match.minute, match.utcDate)
     return (
-      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-live-red/15 text-live-red text-[11px] font-bold">
+      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-live-red/15 text-live-red text-[11px] font-bold" suppressHydrationWarning>
         <span className="w-1.5 h-1.5 rounded-full bg-live-red animate-live-pulse" />
         {label}
       </span>

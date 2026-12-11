@@ -44,7 +44,16 @@ const config = {
     ],
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }]
+    return [
+      { source: '/:path*', headers: securityHeaders },
+      // Netlify's CDN keys cached responses on the path plus only the query
+      // params the Next runtime lists (_rsc, __nextDataReq). API routes that
+      // send `s-maxage` and read ?date= / ?q= / ?competition= would otherwise
+      // serve one cached answer for every query string - the home feed showed
+      // the same day whichever date was picked. `query` alone means "vary on
+      // every query parameter"; the runtime merges it into its own value.
+      { source: '/api/:path*', headers: [{ key: 'Netlify-Vary', value: 'query' }] },
+    ]
   },
 }
 

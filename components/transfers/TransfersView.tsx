@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import Link from 'next/link'
 import { Crest } from '@/components/ui/Crest'
+import { NewsSectionTabs } from '@/components/news/NewsSectionTabs'
 
 export interface TransferRow {
   key: string
@@ -45,6 +46,7 @@ export function TransfersView({ rows, chips }: { rows: TransferRow[]; chips: Tra
         <h1 className="text-[15px] font-bold text-content-primary">Transfers</h1>
         <p className="text-[11px] text-content-muted">Signings and loans in the last four months</p>
       </div>
+      <NewsSectionTabs current="transfers" />
 
       {chips.length > 0 && (
         <div role="group" aria-label="Filter by competition" className="flex gap-1.5 px-3 py-2 overflow-x-auto scrollbar-hide">

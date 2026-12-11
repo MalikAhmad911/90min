@@ -1,4 +1,4 @@
-import { groupByLeague, getStatusLabel } from '@/lib/utils'
+import { groupByLeague, getStatusLabel, liveMinuteLabel } from '@/lib/utils'
 import type { Match } from '@/lib/types'
 
 const makeMatch = (overrides: Partial<Match> = {}): Match => ({
@@ -49,5 +49,37 @@ describe('getStatusLabel', () => {
 
   it('returns FT for FINISHED', () => {
     expect(getStatusLabel('FINISHED', undefined, '2026-06-19T15:00:00Z')).toBe('FT')
+  })
+})
+
+describe('liveMinuteLabel', () => {
+  const kickoff = '2026-12-11T19:30:00Z'
+  const at = (mins: number) => Date.parse(kickoff) + mins * 60_000 + 30_000
+
+  it('prefers the provider minute when there is one', () => {
+    expect(liveMinuteLabel(67, kickoff, at(5))).toBe("67'")
+  })
+
+  it('estimates the first half from kickoff', () => {
+    expect(liveMinuteLabel(undefined, kickoff, at(0))).toBe("1'")
+    expect(liveMinuteLabel(null, kickoff, at(22))).toBe("23'")
+    expect(liveMinuteLabel(undefined, kickoff, at(44))).toBe("45'")
+  })
+
+  it('shows 45+ through stoppage and the break', () => {
+    expect(liveMinuteLabel(undefined, kickoff, at(45))).toBe("45+'")
+    expect(liveMinuteLabel(undefined, kickoff, at(61))).toBe("45+'")
+  })
+
+  it('estimates the second half and caps at 90+', () => {
+    expect(liveMinuteLabel(undefined, kickoff, at(62))).toBe("46'")
+    expect(liveMinuteLabel(undefined, kickoff, at(90))).toBe("74'")
+    expect(liveMinuteLabel(undefined, kickoff, at(106))).toBe("90'")
+    expect(liveMinuteLabel(undefined, kickoff, at(110))).toBe("90+'")
+  })
+
+  it('never shows a question mark', () => {
+    expect(liveMinuteLabel(undefined, 'not a date')).toBe('LIVE')
+    expect(getStatusLabel('IN_PLAY', undefined, kickoff)).not.toContain('?')
   })
 })

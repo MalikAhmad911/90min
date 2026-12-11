@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { Play, Tv, ExternalLink } from 'lucide-react'
-import { isLive } from '@/lib/utils'
+import { isLive, liveMinuteLabel } from '@/lib/utils'
 import { useKickoffTime } from '@/hooks/useKickoffTime'
 import { getWatchOptions } from '@/lib/tv/broadcasters'
 import { getFreeStream } from '@/lib/tv/free-streams'
@@ -47,8 +47,8 @@ export function WatchMatchRow({
       {/* Top line: teams + score/time */}
       <div className="flex items-center gap-2">
         {live && (
-          <span className="w-7 shrink-0 text-[11px] text-live-red font-bold tabular-nums">
-            {match.status === 'PAUSED' ? 'HT' : `${match.minute ?? '?'}'`}
+          <span className="w-7 shrink-0 text-[11px] text-live-red font-bold tabular-nums" suppressHydrationWarning>
+            {match.status === 'PAUSED' ? 'HT' : liveMinuteLabel(match.minute, match.utcDate)}
           </span>
         )}
         <div className="flex-1 flex items-center justify-end gap-1.5 min-w-0">

@@ -4,7 +4,7 @@ import Link from 'next/link'
 import { useEffect, useRef, useState } from 'react'
 import { TeamCrest } from '@/components/ui/TeamCrest'
 import { Crest } from '@/components/ui/Crest'
-import { isLive } from '@/lib/utils'
+import { isLive, liveMinuteLabel } from '@/lib/utils'
 import { useKickoffTime } from '@/hooks/useKickoffTime'
 import type { Match } from '@/lib/types'
 
@@ -45,8 +45,8 @@ function StatusLabel({ match }: { match: Match }) {
   }
   if (live) {
     return (
-      <span className="text-[11px] text-live-red font-bold tabular-nums">
-        {match.minute ?? '?'}&apos;
+      <span className="text-[11px] text-live-red font-bold tabular-nums" suppressHydrationWarning>
+        {liveMinuteLabel(match.minute, match.utcDate)}
       </span>
     )
   }

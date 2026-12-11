@@ -29,10 +29,38 @@ export function formatKickoffTime(utcDate: string): string {
   })
 }
 
+/** Half-time break plus typical first-half stoppage, in minutes. */
+const SECOND_HALF_OFFSET = 17
+
+/**
+ * The minute shown for a match in play: 23' / 45+' / 67' / 90+'.
+ *
+ * football-data's free tier never sends `minute`, so without a provider value
+ * it is estimated from the kickoff time: the first half runs 1-45, then "45+"
+ * covers stoppage and the break (when the status is still IN_PLAY), and the
+ * second half starts ~17 minutes after the 45th. An estimate is far more
+ * useful than the "?" that was shown before.
+ */
+export function liveMinuteLabel(
+  minute: number | null | undefined,
+  utcDate: string,
+  now: number = Date.now()
+): string {
+  if (typeof minute === 'number' && Number.isFinite(minute) && minute > 0) return `${minute}'`
+  const kickoff = Date.parse(utcDate)
+  if (!Number.isFinite(kickoff)) return 'LIVE'
+  const elapsed = Math.floor((now - kickoff) / 60_000)
+  if (elapsed < 0) return "1'"
+  if (elapsed < 45) return `${elapsed + 1}'`
+  if (elapsed < 45 + SECOND_HALF_OFFSET) return "45+'"
+  const second = elapsed - SECOND_HALF_OFFSET + 1
+  return second <= 90 ? `${second}'` : "90+'"
+}
+
 export function getStatusLabel(status: MatchStatus, minute: number | undefined, utcDate: string): string {
   switch (status) {
     case 'IN_PLAY':
-      return `${minute ?? '?'}'`
+      return liveMinuteLabel(minute, utcDate)
     case 'PAUSED':
       return 'HT'
     case 'FINISHED':

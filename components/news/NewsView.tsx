@@ -1,6 +1,7 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { NewsSectionTabs } from '@/components/news/NewsSectionTabs'
 
 export interface NewsRow {
   link: string
@@ -49,6 +50,7 @@ export function NewsView({
         <h1 className="text-[15px] font-bold text-content-primary">News</h1>
         <p className="text-[11px] text-content-muted">Latest football headlines</p>
       </div>
+      <NewsSectionTabs current="news" />
 
       <div role="group" aria-label="Filter by source" className="flex gap-1.5 px-3 py-2 overflow-x-auto scrollbar-hide">
         <button type="button" onClick={() => setSource(null)} aria-pressed={!source} className={chipClass(!source)}>
